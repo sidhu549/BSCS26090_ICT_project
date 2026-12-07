@@ -1,0 +1,64 @@
+ICT PROJECT LOG - BSCS26090
+
+
+------------------------------------------------------------
+
+Task 1: Set up Groq Account & API Key
+What I did: Signed up on the Groq website, navigated to the API keys section, and generated a key to use the LLM.
+Settings: model = openai/gpt-oss-20b
+Problems and fixes: None.
+Result: Created and copied the Groq API key successfully.
+
+Task 2: Set up Cloudflare Account & Token
+What I did: Logged into the Cloudflare dashboard, found my Account ID, and created an API token with Workers AI permissions to run the embedding model.
+Settings: model = @cf/baai/bge-large-en-v1.5, dimensions = 1024
+Problems and fixes: Had to make sure the token had the right Workers AI read/edit permissions so the API call wouldn't get blocked.
+Result: Got my Account ID and API token ready for generating embeddings.
+
+Task 3: Set up Pinecone Account & API Key
+What I did: Created a Pinecone account and copied my default API key from the dashboard to store vector embeddings.
+Settings: cloud = aws, region = us-east-1, metric = cosine
+Problems and fixes: None.
+Result: Pinecone account and API key ready to connect with Colab.
+
+Task 4: Open & Set up Colab Notebook
+What I did: Opened the provided notebook in Google Colab, installed the required libraries, and pasted my API keys into the code cells.
+Settings: libraries = groq, pinecone, pypdf, gradio, langchain-text-splitters
+Problems and fixes: None.
+Result: All packages installed and environment was ready.
+
+Task 5: Pass the PDF and Create Embeddings (Setup 1)
+What I did: Uploaded the PDF, extracted its text, split it into chunks, generated embeddings via Cloudflare, and uploaded them to Pinecone.
+Settings: chunk_size = 500, chunk_overlap = 50, index = bscs26090-chunk500
+Problems and fixes: Got an error about the index name because I initially used capital letters (`BSCS26090`). Changed it to lowercase.
+Result: 1,253 chunks created and stored successfully.
+
+Task 6: Customize System Prompt & Connect Groq
+What I did: Updated the system prompt in the `get_answer` function so the bot acts as a study assistant and strictly answers only from the uploaded PDF.
+Settings: top_k = 4, system prompt = "You are a helpful study assistant that answers questions based on the uploaded PDF document. Read the provided PDF context carefully and use only that information to answer the user's question. Do not guess or use outside knowledge; if the answer is not found in the context, simply say, I could not find that information in the provided document."
+Problems and fixes: None.
+Result: Chatbot stayed grounded in the PDF text and refused to answer outside questions.
+
+Task 7: Test Chunk Setup 2 (Smaller Chunks)
+What I did: Changed the chunk size and overlap, created a new Pinecone index, and re-uploaded the PDF vectors to compare retrieval accuracy.
+Settings: chunk_size = 250, chunk_overlap = 25, index = bscs26090-chunk250
+Problems and fixes: Forgot to change the index name in the query cell at first, so it was still searching the old index. Updated the index name to match.
+Result: New index created and populated; answers were more specific but sometimes missed broader context.
+
+Task 8: Test Chunk Setup 3 (Larger Chunks)
+What I did: Tested a larger chunk configuration by creating a third Pinecone index and uploading the newly split vectors.
+Settings: chunk_size = 1000, chunk_overlap = 100, index = bscs26090-chunk1000
+Problems and fixes: None.
+Result: Successfully stored chunks; gave fuller explanations in answers compared to smaller chunks.
+
+Task 9: Testing Results & Chat Interface
+What I did: Launched the Gradio chat interface and tested the bot with direct questions, follow-up questions (to check chat history), and out-of-context questions.
+Settings: share = True, port = 7860
+Problems and fixes: Used `demo.close()` before re-running the launch cell so old ports wouldn't clash.
+Result: The chatbot accurately answered PDF questions, remembered conversation history, and properly said it couldn't find info when asked unrelated questions.
+
+Task 10: Upload Project to GitHub
+What I did: Removed my secret API keys from the notebook, downloaded the `.ipynb` file and this log file, created a new repository on GitHub, and uploaded both files.
+Settings: repository = ICT-RAG-Chatbot (public)
+Problems and fixes: Double-checked the notebook before uploading to make sure no API keys were accidentally left inside the cells.
+Result: Both the notebook and log file are safely pushed and visible on GitHub.
