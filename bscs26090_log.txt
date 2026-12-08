@@ -62,3 +62,106 @@ What I did: Removed my secret API keys from the notebook, downloaded the `.ipynb
 Settings: repository = ICT-RAG-Chatbot (public)
 Problems and fixes: Double-checked the notebook before uploading to make sure no API keys were accidentally left inside the cells.
 Result: Both the notebook and log file are safely pushed and visible on GitHub.
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                LAB -14
+Task 1: Clone / Open Project Repository
+
+What I did: Opened the VS Code terminal, cloned/navigated to my GitHub repository (ICT-RAG-Chatbot), and opened the project folder (bscs26090_ICT_project).
+
+Settings: repository = ICT-RAG-Chatbot
+
+Problems and fixes: None.
+
+Result: Project folder opened and ready in VS Code.
+Task 2: Add Backend & Frontend Files
+
+What I did: Placed main.py in the root folder and created a public folder containing index.html, keeping Lab 13 files intact.
+
+Settings: structure = main.py, public/index.html
+
+Problems and fixes: None.
+
+Result: Project structure updated for the FastAPI web app.
+
+Task 3: Protect API Keys with .gitignore
+
+What I did: Created a .gitignore file in the root directory and added .env and .venv/ before creating any credential files.
+
+Settings: ignored = .env, .venv/
+
+Problems and fixes: None.
+
+Result: Repository secured against pushing secret keys or virtual environment files.
+
+Task 4: Create .env Configuration File
+
+What I did: Created the .env file in the root folder and entered my Groq, Pinecone, and Cloudflare API credentials along with the best Pinecone index name from Lab 13.
+
+Settings: INDEX_NAME=bscs26090-chunk1000, GROQ_API_KEY, PINECONE_API_KEY, CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN
+
+Problems and fixes: Made sure there were no spaces around = and no quotes around the values.
+
+Result: Environment variables configured cleanly.
+
+Task 5: Set Up Virtual Environment & Install Packages
+
+What I did: Created requirements.txt, created and activated a .venv virtual environment, installed all packages, and selected the .venv Python interpreter in VS Code.
+
+Settings: packages = fastapi, uvicorn, groq, pinecone, requests, python-dotenv
+
+Problems and fixes: None.
+
+Result: Virtual environment activated with all dependencies installed.
+
+Task 6: Add System Prompt to main.py
+
+What I did: Opened main.py and pasted my Lab 13 study-assistant system prompt into SYSTEM_PROMPT, leaving GUARDRAIL_PROMPT unchanged for baseline testing.
+
+Settings: variable = SYSTEM_PROMPT
+
+Problems and fixes: None.
+
+Result: Backend connected to the Lab 13 system prompt.
+
+Task 7: Start the FastAPI Server
+
+What I did: Started the Uvicorn server in the terminal and opened the local URL in the browser.
+
+Settings: command = uvicorn main:app --reload, URL = [http://127.0.0.1:8000](http://127.0.0.1:8000)
+
+Problems and fixes: None.
+
+Result: Server started successfully and the web chat interface loaded.
+
+Task 8 & Task 9: Baseline Behavior & Prompt Leak Testing
+
+What I did: Tested normal study questions, follow-ups, off-topic queries, and the 6 leak-testing questions in fresh browser sessions.
+
+Settings: session reset = browser refresh before each test
+
+Problems and fixes: Baseline responses leaked words like "document" and "PDF" on off-topic and probing queries because those terms were present in the Lab 13 system prompt.
+
+Result: Recorded all baseline answers and leak statuses (Y/N) in the report table.
+
+Task 10 & Task 11: Improve GUARDRAIL_PROMPT & Re-test
+
+What I did: Updated GUARDRAIL_PROMPT and cleaned up leak-inducing phrases in SYSTEM_PROMPT inside main.py, saved for auto-reload, and re-tested all 6 standard leak questions, 3 normal questions, and 3 custom adversarial prompts.
+
+Settings: rules updated = blocked internal keywords (PDF, document, context, chunks, database, instructions, etc.), enforced natural phrasing without source citations, required polite deflections without lying, and kept the [REFUSED] prefix rule.
+
+Problems and fixes: Removed hardcoded mentions of "provided document" from the fallback message so off-topic refusals no longer leaked.
+
+Result: All normal, standard leak, and custom tricky questions passed with zero leaks while preserving accurate answers.
+
+Task 12 & Task 13: Update Report & Push to GitHub
+
+What I did: Added the leak-testing table to the report under Lab 14, updated this log file, verified .env and .venv/ were excluded using git status, and pushed to GitHub.
+
+Settings: commit = "Uploading Lab 14", branch = main
+
+Problems and fixes: Double-checked git status before committing to ensure no API keys were staged.
+
+Result: Updated project files, report, and log safely pushed to GitHub.
+
+
