@@ -2,72 +2,199 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PDF Chatbot</title>
-  <style>
-    body { font-family: Arial, sans-serif; max-width: 600px; margin: 20px auto; padding: 0 10px; }
-    #chat { border: 1px solid #ccc; height: 400px; overflow-y: auto; padding: 10px; margin-bottom: 10px; }
-    .msg { margin: 8px 0; padding: 8px 10px; border-radius: 6px; white-space: pre-wrap; }
-    .user { background: #d9ecff; text-align: right; }
-    .bot { background: #f0f0f0; }
-    #row { display: flex; gap: 8px; }
-    #input { flex: 1; padding: 8px; }
-    button { padding: 8px 16px; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Grand Line Log — One Piece PDF Chatbot</title>
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <h2>PDF Chatbot</h2>
-  <div id="chat"></div>
-  <div id="row">
-    <input id="input" placeholder="Ask a question about the PDF...">
-    <button id="send">Send</button>
+  <div class="app-shell">
+    <!-- Ocean, Nautical Chart & Waves Background -->
+    <div class="ocean-bg" aria-hidden="true">
+      <div class="nautical-grid"></div>
+      <svg class="compass-watermark" viewBox="0 0 200 200" fill="none">
+        <circle cx="100" cy="100" r="88" stroke="currentColor" stroke-width="1" stroke-dasharray="4 6"/>
+        <circle cx="100" cy="100" r="64" stroke="currentColor" stroke-width="1"/>
+        <polygon points="100,10 110,88 100,100 90,88" fill="currentColor" opacity="0.38"/>
+        <polygon points="100,190 110,112 100,100 90,112" fill="currentColor" opacity="0.2"/>
+        <polygon points="10,100 88,90 100,100 88,110" fill="currentColor" opacity="0.2"/>
+        <polygon points="190,100 112,90 100,100 112,110" fill="currentColor" opacity="0.38"/>
+      </svg>
+      <svg class="ocean-waves" viewBox="0 0 1440 220" preserveAspectRatio="none">
+        <path class="wave-back" d="M0,128 C240,185 480,75 720,130 C960,185 1200,85 1440,132 L1440,220 L0,220 Z"/>
+        <path class="wave-front" d="M0,162 C260,118 520,205 780,154 C1040,104 1260,188 1440,152 L1440,220 L0,220 Z"/>
+      </svg>
+    </div>
+
+    <!-- Mobile Drawer Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Pirate Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Chat navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <!-- Straw Hat Pirates Inspired Jolly Roger Logo -->
+            <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
+              <!-- Crossbones -->
+              <line x1="7" y1="27" x2="29" y2="12" stroke="#f4e6c8" stroke-width="2.3" stroke-linecap="round"/>
+              <line x1="29" y1="27" x2="7" y2="12" stroke="#f4e6c8" stroke-width="2.3" stroke-linecap="round"/>
+              <!-- Skull -->
+              <circle cx="18" cy="19.5" r="6.2" fill="#f8fafc"/>
+              <rect x="14.6" y="23.4" width="6.8" height="3.8" rx="1.6" fill="#f8fafc"/>
+              <circle cx="15.7" cy="19.8" r="1.4" fill="#091529"/>
+              <circle cx="20.3" cy="19.8" r="1.4" fill="#091529"/>
+              <!-- Straw Hat -->
+              <path d="M10.5 14.2C10.5 9.6 13.8 6.8 18 6.8C22.2 6.8 25.5 9.6 25.5 14.2H10.5Z" fill="#fbbf24"/>
+              <rect x="10.7" y="12.4" width="14.6" height="2.2" fill="#dc2626"/>
+              <ellipse cx="18" cy="14.9" rx="10.8" ry="2.4" fill="#f59e0b"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">Grand Line Log</span>
+            <span class="brand-tag">Straw Hat PDF Crew</span>
+          </div>
+        </div>
+        <button id="sidebar-close" class="icon-btn mobile-only" type="button" aria-label="Close sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <button id="new-chat-btn" class="new-chat-btn" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"></polygon>
+        </svg>
+        <span>New Voyage</span>
+      </button>
+
+      <div class="sidebar-section-label">Captain's Logbook</div>
+      <nav id="session-list" class="session-list" aria-label="Recent conversations"></nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Log Pose: Locked on PDF</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="chat-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="icon-btn mobile-only" type="button" aria-label="Open menu" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <h1 id="chat-title" class="chat-title">New Voyage</h1>
+        </div>
+        <div class="topbar-right">
+          <span class="model-badge">
+            <span class="badge-star" aria-hidden="true">&#9733;</span>
+            Grand Line • PDF Crew
+          </span>
+        </div>
+      </header>
+
+      <div id="chat-viewport" class="chat-viewport">
+        <!-- Adventure Welcome Screen -->
+        <section id="welcome-screen" class="welcome-screen" aria-label="Welcome">
+          <div class="welcome-emblem">
+            <div class="welcome-orb" aria-hidden="true">
+              <svg width="48" height="48" viewBox="0 0 36 36" fill="none">
+                <line x1="7" y1="27" x2="29" y2="12" stroke="#f4e6c8" stroke-width="2.2" stroke-linecap="round"/>
+                <line x1="29" y1="27" x2="7" y2="12" stroke="#f4e6c8" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="18" cy="19.5" r="6.2" fill="#f8fafc"/>
+                <rect x="14.6" y="23.4" width="6.8" height="3.8" rx="1.6" fill="#f8fafc"/>
+                <circle cx="15.7" cy="19.8" r="1.4" fill="#091529"/>
+                <circle cx="20.3" cy="19.8" r="1.4" fill="#091529"/>
+                <path d="M10.5 14.2C10.5 9.6 13.8 6.8 18 6.8C22.2 6.8 25.5 9.6 25.5 14.2H10.5Z" fill="#fde047"/>
+                <rect x="10.7" y="12.4" width="14.6" height="2.2" fill="#dc2626"/>
+                <ellipse cx="18" cy="14.9" rx="10.8" ry="2.4" fill="#f59e0b"/>
+              </svg>
+            </div>
+            <span class="wanted-tag">SET SAIL • GRAND LINE ADVENTURE</span>
+          </div>
+
+          <h2 class="welcome-heading">Begin Your Voyage Into the PDF</h2>
+          <p class="welcome-subtext">
+            Hoist the anchor and consult your crew navigator. Every question charts hidden answers straight from your scroll.
+          </p>
+
+          <div class="prompt-grid">
+            <button class="prompt-chip" type="button" data-prompt="Summarize the main topic and purpose of the document.">
+              <span class="chip-header">
+                <span class="chip-badge">MAP 01</span>
+                <span class="chip-title">Treasure Map</span>
+              </span>
+              <span class="chip-desc">Chart the main topic and overview</span>
+            </button>
+
+            <button class="prompt-chip" type="button" data-prompt="What are the key takeaways and important points?">
+              <span class="chip-header">
+                <span class="chip-badge">MAP 02</span>
+                <span class="chip-title">Wanted Bounty</span>
+              </span>
+              <span class="chip-desc">Reveal the highest-value takeaways</span>
+            </button>
+
+            <button class="prompt-chip" type="button" data-prompt="Explain the main concepts in simple terms.">
+              <span class="chip-header">
+                <span class="chip-badge">MAP 03</span>
+                <span class="chip-title">Crew Briefing</span>
+              </span>
+              <span class="chip-desc">Break down core ideas clearly</span>
+            </button>
+
+            <button class="prompt-chip" type="button" data-prompt="What conclusions or next steps are mentioned?">
+              <span class="chip-header">
+                <span class="chip-badge">MAP 04</span>
+                <span class="chip-title">Final Island</span>
+              </span>
+              <span class="chip-desc">Find conclusions and next steps</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Chat Messages -->
+        <div id="messages" class="messages" role="log" aria-live="polite" aria-label="Chat messages"></div>
+      </div>
+
+      <!-- Treasure Map Input Composer -->
+      <footer class="composer-area">
+        <div class="composer-wrapper">
+          <div class="composer-box">
+            <span class="map-marker" aria-hidden="true" title="Treasure Map Input">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+              </svg>
+            </span>
+            <textarea
+              id="message-input"
+              rows="1"
+              placeholder="Mark your question on the treasure map..."
+              aria-label="Ask a question about the PDF"
+            ></textarea>
+            <button id="send-btn" class="send-btn" type="button" aria-label="Send message" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="19" x2="12" y2="5"></line>
+                <polyline points="5 12 12 5 19 12"></polyline>
+              </svg>
+            </button>
+          </div>
+          <p class="composer-hint">Press Enter to set sail &bull; Shift + Enter for a new line</p>
+        </div>
+      </footer>
+    </main>
   </div>
 
-  <script>
-    const chat = document.getElementById("chat");
-    const input = document.getElementById("input");
-    const button = document.getElementById("send");
-
-    // One id per page load = one chat. Refreshing the page starts a new chat.
-    const sessionId = crypto.randomUUID();
-
-    function addMessage(text, who) {
-      const div = document.createElement("div");
-      div.className = "msg " + who;
-      div.textContent = text;
-      chat.appendChild(div);
-      chat.scrollTop = chat.scrollHeight;
-      return div;
-    }
-
-    async function send() {
-      const message = input.value.trim();
-      if (!message) return;
-
-      addMessage(message, "user");
-      input.value = "";
-      button.disabled = true;
-      const reply = addMessage("Thinking...", "bot");
-
-      try {
-        const response = await fetch("/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: message, session_id: sessionId })
-        });
-        if (!response.ok) throw new Error("Server error " + response.status);
-        const data = await response.json();
-        reply.textContent = data.answer;
-      } catch (error) {
-        reply.textContent = "Error: " + error.message;
-      }
-
-      button.disabled = false;
-      input.focus();
-    }
-
-    button.addEventListener("click", send);
-    input.addEventListener("keydown", (e) => { if (e.key === "Enter") send(); });
-  </script>
+  <script src="/script.js"></script>
 </body>
 </html>
