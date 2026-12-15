@@ -163,5 +163,20 @@ Settings: commit = "Uploading Lab 14", branch = main
 Problems and fixes: Double-checked git status before committing to ensure no API keys were staged.
 
 Result: Updated project files, report, and log safely pushed to GitHub.
+### Lab 15: Designing the Frontend and Going Live
 
+In this lab, I worked on improving the frontend of my AI PDF chatbot. I used Antigravity to help me design a modern interface with a One Piece theme. I asked it to create separate HTML, CSS and JavaScript files while keeping my existing backend unchanged.
 
+I also made some changes to the design myself, including adjusting colours, headings and the input placeholder. I tested the chatbot locally to make sure it was displaying properly and still answering questions from the PDF.
+
+During the lab, I faced an issue when Antigravity modified `main.py`, even though I was only supposed to make changes inside the public folder. I checked the Git status to identify the modified files and made sure I only staged the frontend files for GitHub.
+
+# AI Usage Report — Labs 13 to 15
+
+During these labs, I used AI tools to help me understand concepts, solve errors and improve my project.
+
+**Lab 13:** I used AI to understand document chunking, overlapping and Pinecone vector search. I tested different setups and compared chatbot responses myself.
+
+**Lab 14:** I used AI assistance to troubleshoot FastAPI errors, understand backend integration and resolve environment setup issues. I configured and tested the project myself.
+
+**Lab 15:** I used Antigravity to design my chatbot frontend with separate HTML, CSS and JavaScript files. I also made changes to the design myself and tested the chatbot.
